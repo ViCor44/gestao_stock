@@ -1,6 +1,21 @@
 <?php
 include 'config.php';
 
+$codigo = $_GET['codigo'] ?? '';
+
+$item = null;
+
+if ($codigo) {
+    $stmt = $pdo->prepare("
+        SELECT codigo_barras, nome, descricao
+        FROM itens
+        WHERE codigo_barras = ?
+        LIMIT 1
+    ");
+    $stmt->execute([$codigo]);
+    $item = $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
 $mensagem = '';
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $barcode = trim($_POST['codigo_barras']);
@@ -37,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 // Obter locais para o dropdown
 $stmt_locais = $pdo->query("SELECT * FROM locais ORDER BY nome");
 $locais = $stmt_locais->fetchAll(PDO::FETCH_ASSOC);
+$codigo_preselecionado = $_GET['codigo'] ?? '';
 ?>
 
 <!DOCTYPE html>
@@ -80,18 +96,28 @@ $locais = $stmt_locais->fetchAll(PDO::FETCH_ASSOC);
         <form method="POST">
             <div class="mb-3 position-relative">
                 <label for="searchInput" class="form-label">Pesquisar por Código ou Nome</label>
-                <input type="text" class="form-control" id="searchInput" name="searchInput" placeholder="Digite código ou nome" autofocus required>
-                <input type="hidden" name="codigo_barras" id="codigo_barras">
+                <input type="text" class="form-control" id="searchInput" name="searchInput" placeholder="Digite código ou nome" autofocus>
+                <input type="text"
+                    name="codigo_barras"
+                    id="codigo_barras"
+                    class="form-control"
+                    value="<?php echo htmlspecialchars($codigo); ?>">
                 <div id="searchResults" class="search-results"></div>
             </div>
             <div class="row g-3">
                 <div class="col-md-6">
                     <label for="nome" class="form-label">Nome</label>
-                    <input type="text" class="form-control" name="nome" id="nome" readonly>
+                    <input type="text"
+                        id="nome"
+                        class="form-control"
+                        value="<?php echo htmlspecialchars($item['nome'] ?? ''); ?>"
+                        readonly>
                 </div>
                 <div class="col-md-6">
                     <label for="descricao" class="form-label">Descrição</label>
-                    <textarea class="form-control" name="descricao" id="descricao" rows="2" readonly></textarea>
+                    <textarea id="descricao"
+                        class="form-control"
+                        readonly><?php echo htmlspecialchars($item['descricao'] ?? ''); ?></textarea>
                 </div>
             </div>
             <div class="row g-3 mt-3">

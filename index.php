@@ -128,12 +128,19 @@ if (isset($_GET['success']) && $_GET['success'] == 1) {
                     <h5 class="modal-title" id="detalhesModalLabel">Detalhes de Localização</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body" id="detalhesContent">
-                    <!-- Conteúdo carregado dinamicamente -->
+                <div class="modal-body">
+                    <div id="detalhesContent"></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <a href="#" id="btnMovimentoStock" class="btn btn-primary">
+                        <i class="fas fa-box"></i> Fazer Movimento de Stock
+                    </a>
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Fechar
+                    </button>
                 </div>
+
             </div>
         </div>
     </div>
@@ -163,13 +170,17 @@ if (isset($_GET['success']) && $_GET['success'] == 1) {
                 e.preventDefault();
                 const codigo = this.getAttribute('data-codigo');
                 fetch(`get_item_locations.php?codigo=${encodeURIComponent(codigo)}`)
-                    .then(response => response.text())
-                    .then(data => {
-                        document.getElementById('detalhesContent').innerHTML = data;
-                    })
-                    .catch(error => {
-                        document.getElementById('detalhesContent').innerHTML = '<p class="text-danger">Erro ao carregar detalhes: ' + error.message + '</p>';
-                    });
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('detalhesContent').innerHTML = data;
+
+                    const btn = document.getElementById('btnMovimentoStock');
+                    btn.href = `atualizar.php?codigo=${encodeURIComponent(codigo)}`;
+                })
+                .catch(error => {
+                    document.getElementById('detalhesContent').innerHTML =
+                        '<p class="text-danger">Erro ao carregar detalhes: ' + error.message + '</p>';
+                });
             });
         });
 
